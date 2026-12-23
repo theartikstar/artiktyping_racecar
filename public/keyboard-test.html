@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Armenian Keyboard Test — Turbo Typers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@500;700;800&family=Noto+Sans+Armenian:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+    h1 { font-family: 'Russo One', sans-serif; text-align: center; margin: 8px 0 0; }
+    .last { display: flex; align-items: center; justify-content: center; gap: 28px; min-height: 120px; }
+    .last .big { font: 800 84px 'Noto Sans Armenian', sans-serif; color: var(--yellow); min-width: 90px; text-align: center; }
+    .last .info { font-size: 18px; line-height: 1.6; }
+    .last code { background: var(--panel-2); padding: 2px 8px; border-radius: 6px; }
+    #test-input { width: 100%; font: 700 26px 'Noto Sans Armenian', 'Nunito', sans-serif; }
+    table { width: 100%; border-collapse: collapse; font-size: 16px; }
+    th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    td.hy { font: 700 22px 'Noto Sans Armenian', sans-serif; }
+    tr.seen td { background: rgba(61,220,132,.12); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    a { color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>⌨️ Armenian Keyboard Test</h1>
+    <p class="hint center">Tap the box, then press keys on the keyboard. Each key should make the Armenian letter shown on it. Hold <b>Shift</b> for capital letters.</p>
+
+    <div class="panel">
+      <div class="last">
+        <div class="big" id="last-char">—</div>
+        <div class="info" id="last-info">Press any key…</div>
+      </div>
+      <input id="test-input" class="type-input" placeholder="Tap here and type…"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div class="toolbar" style="margin-top:12px">
+        <span class="hint" id="progress">Keys tested: 0 / 0</span>
+        <button class="btn btn-ghost" id="clear-btn">Clear</button>
+      </div>
+    </div>
+
+    <div class="panel"><div id="kb-diagram" class="kb"></div></div>
+
+    <div class="panel">
+      <div class="panel-title">📋 Full mapping (from armenianPhonetic.js) — green rows = keys you've pressed</div>
+      <table>
+        <thead><tr><th>Key code</th><th>US key</th><th>Normal</th><th>With Shift</th></tr></thead>
+        <tbody id="map-table"></tbody>
+      </table>
+    </div>
+    <p class="center"><a href="/">← Back to the race</a></p>
+  </div>
+
+  <script src="armenianPhonetic.js"></script>
+  <script src="armenianKeyboard.js"></script>
+  <script>
+    const MAP = window.ARMENIAN_PHONETIC;
+    const KB = window.ArmenianKeyboard;
+    const input = document.getElementById('test-input');
+    const diagram = document.getElementById('kb-diagram');
+    const seen = new Set();
+
+    KB.renderDiagram(diagram);
+
+    const codes = Object.keys(MAP);
+    document.getElementById('map-table').innerHTML = codes.map(code => `
+      <tr id="row-${code}">
+        <td><code>${code}</code></td>
+        <td>${(KB.US[code] || ['?'])[0].toUpperCase()}</td>
+        <td class="hy">${MAP[code][0]}</td>
+        <td class="hy">${MAP[code][1]}</td>
+      </tr>`).join('');
+
+    function updateProgress() {
+      document.getElementById('progress').textContent = `Keys tested: ${seen.size} / ${codes.length}`;
+    }
+    updateProgress();
+
+    // Show info about every key press (before conversion)
+    input.addEventListener('keydown', e => {
+      const ch = KB.convertKeyEvent(e);
+      KB.flash(diagram, e.code);
+      if (ch === null) {
+        document.getElementById('last-char').textContent = '—';
+        document.getElementById('last-info').innerHTML = `Key <code>${e.code || '(unknown)'}</code> → works normally (not converted)`;
+        return;
+      }
+      document.getElementById('last-char').textContent = ch;
+      const code = MAP[e.code] ? e.code : '(guessed from letter)';
+      document.getElementById('last-info').innerHTML =
+        `Key <code>${code}</code>${e.shiftKey ? ' + <b>Shift</b>' : ''}<br>Letter: <b>${ch}</b> &nbsp;(U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`;
+      if (MAP[e.code]) {
+        seen.add(e.code);
+        const row = document.getElementById('row-' + e.code);
+        if (row) row.classList.add('seen');
+        updateProgress();
+      }
+    }, true);
+
+    // Actually type the Armenian letters into the box
+    KB.attach(input, () => true);
+
+    document.getElementById('clear-btn').addEventListener('click', () => { input.value = ''; input.focus(); });
+  </script>
+</body>
+</html>

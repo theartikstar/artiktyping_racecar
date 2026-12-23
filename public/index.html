@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turbo Typers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@500;700;800&family=Noto+Sans+Armenian:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===================== JOIN SCREEN ===================== -->
+  <section id="join-screen" class="screen active">
+    <div class="join-card">
+      <div class="logo big"><span class="logo-turbo">TURBO</span><span class="logo-typers">TYPERS</span></div>
+      <p class="tagline">Type fast. Race your friends. Cross the finish line first! 🏁</p>
+
+      <label class="field-label" for="name-input">Your racer name</label>
+      <input id="name-input" maxlength="16" placeholder="Type your name…" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
+
+      <span class="field-label">Pick your car color</span>
+      <div id="color-picker" class="color-picker"></div>
+
+      <div class="car-preview" id="car-preview"></div>
+
+      <button id="join-btn" class="btn btn-go">Join the race →</button>
+    </div>
+  </section>
+
+  <!-- ===================== GAME SCREEN ===================== -->
+  <section id="game-screen" class="screen">
+    <header class="topbar">
+      <div></div>
+      <div class="logo"><span class="logo-turbo">TURBO</span><span class="logo-typers">TYPERS</span></div>
+      <div id="me-badge" class="me-badge"></div>
+    </header>
+
+    <main class="layout">
+      <div class="main-col">
+
+        <!-- Race track -->
+        <div class="panel track-panel">
+          <div class="panel-title">
+            <span id="track-title">🏎️ Starting grid</span>
+            <span id="race-timer" class="race-timer"></span>
+          </div>
+          <div id="track" class="track"></div>
+        </div>
+
+        <!-- Lobby (waiting room) -->
+        <div id="lobby-panel" class="panel">
+          <div class="panel-title">🚦 Waiting room</div>
+          <div id="host-controls" class="host-controls">
+            <p class="hint">You're the <b>race leader</b> 👑 Pick a game, pick what to type, then start!</p>
+            <div id="mode-buttons" class="mode-buttons">
+              <button class="mode-btn" data-mode="race"><b>🏁 Classic Race</b><small>First to finish the text wins</small></button>
+              <button class="mode-btn" data-mode="sprint"><b>⏱️ 30-Second Sprint</b><small>Best speed × accuracy wins</small></button>
+            </div>
+            <div id="category-buttons" class="category-buttons"></div>
+            <textarea id="custom-text" class="custom-text hidden" rows="3" placeholder="Type or paste your own text for everyone to race…"></textarea>
+            <button id="start-btn" class="btn btn-go">Start race! 🏁</button>
+          </div>
+          <div id="guest-wait" class="guest-wait">
+            <div class="pulse-light"></div>
+            <p>Waiting for <b id="host-name">the race leader</b> to start the race…</p>
+            <p class="hint">Game: <b id="guest-mode"></b> · Text: <b id="guest-category"></b></p>
+          </div>
+        </div>
+
+        <!-- Typing area -->
+        <div id="race-panel" class="panel hidden">
+          <div class="stats-row">
+            <div class="stat"><span id="stat-wpm">0</span><small>WPM</small></div>
+            <div class="stat"><span id="stat-acc">100%</span><small>Accuracy</small></div>
+            <div class="stat" id="stat-score-box"><span id="stat-score">0</span><small>Score</small></div>
+            <div class="stat"><span id="stat-time">0:00</span><small id="stat-time-label">Time</small></div>
+          </div>
+          <div class="text-box-wrap">
+            <div id="text-box" class="text-box"></div>
+            <div id="countdown" class="countdown hidden">3</div>
+          </div>
+          <input id="type-input" class="type-input" placeholder="Type the text above here…"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" disabled>
+          <p id="spectator-note" class="hint center hidden">A race is already going! Watch the track — you'll be in the next one. 👀</p>
+          <div id="hy-panel" class="hy-panel hidden">
+            <p class="hy-note">⌨️ <b>Armenian keyboard is ON</b> — just type. The keys turn into Armenian letters by themselves. The glowing key is the next letter.</p>
+            <div id="kb-diagram" class="kb"></div>
+          </div>
+          <p id="finished-note" class="finished-note hidden"></p>
+        </div>
+
+        <!-- Results -->
+        <div id="results-panel" class="panel hidden">
+          <div class="panel-title">🏆 Race results</div>
+          <div id="podium" class="podium"></div>
+          <div id="results-list" class="results-list"></div>
+          <div id="results-host" class="results-buttons">
+            <button id="again-btn" class="btn btn-go">Race again 🔁</button>
+            <button id="lobby-btn" class="btn btn-ghost">Back to waiting room</button>
+          </div>
+          <p id="results-guest" class="hint center">Waiting for the race leader to start the next race…</p>
+        </div>
+      </div>
+
+      <aside class="side-col">
+        <div class="panel">
+          <div class="panel-title">👥 Racers <span id="player-count" class="count-pill">0</span></div>
+          <ul id="player-list" class="player-list"></ul>
+        </div>
+        <div class="panel">
+          <div class="panel-title">⭐ Hall of Fame</div>
+          <ol id="leaderboard" class="leaderboard"></ol>
+        </div>
+      </aside>
+    </main>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="armenianPhonetic.js"></script>
+  <script src="armenianKeyboard.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
